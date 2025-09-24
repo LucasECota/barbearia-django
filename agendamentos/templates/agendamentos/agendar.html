@@ -1,0 +1,138 @@
+{% extends "agendamentos/base.html" %}
+
+{% block content %}
+<div class="card">
+    <h2>Agendar Serviço</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="post" id="agendamento-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_servico">Serviço:</label>
+            <select name="servico" id="id_servico" class="form-control" required>
+                <option value="">Selecione um serviço</option>
+                {% for servico in servicos %}
+                    <option value="{{ servico.id }}">{{ servico.nome }} - R$ {{ servico.preco }}</option>
+                {% endfor %}
+            </select>
+            {% if not servicos %}
+                <small style="color: #dc3545;">Nenhum serviço disponível no momento.</small>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_data">Data:</label>
+            <input type="date" name="data" id="id_data" class="form-control" 
+                   min="{{ hoje }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="id_horario">Horário:</label>
+            <select name="horario" id="id_horario" class="form-control" required disabled>
+                <option value="">Primeiro selecione uma data</option>
+            </select>
+            <small id="horario-help" class="text-muted">Os horários disponíveis serão carregados após selecionar uma data.</small>
+        </div>
+        
+        <button type="submit" class="btn" id="submit-btn">Agendar</button>
+    </form>
+</div>
+
+<script>
+    // Definir data mínima como hoje
+    document.getElementById('id_data').min = new Date().toISOString().split('T')[0];
+    
+    // Elementos do DOM
+    const dataInput = document.getElementById('id_data');
+    const horarioSelect = document.getElementById('id_horario');
+    const horarioHelp = document.getElementById('horario-help');
+    const submitBtn = document.getElementById('submit-btn');
+    
+    dataInput.addEventListener('change', function() {
+        const data = this.value;
+        
+        if (data) {
+            // Mostrar carregamento
+            horarioSelect.innerHTML = '<option value="">Carregando horários...</option>';
+            horarioSelect.disabled = true;
+            submitBtn.disabled = true;
+            
+            fetch('/horarios-disponiveis/?data=' + data)
+                .then(response => response.json())
+                .then(data => {
+                    horarioSelect.innerHTML = '<option value="">Selecione um horário</option>';
+                    
+                    if (data.horarios && data.horarios.length > 0) {
+                        data.horarios.forEach(function(horario) {
+                            const option = document.createElement('option');
+                            option.value = horario;
+                            option.textContent = horario;
+                            horarioSelect.appendChild(option);
+                        });
+                        horarioSelect.disabled = false;
+                        submitBtn.disabled = false;
+                        horarioHelp.textContent = `${data.horarios.length} horário(s) disponível(is)`;
+                    } else {
+                        const option = document.createElement('option');
+                        option.value = "";
+                        option.textContent = 'Nenhum horário disponível para esta data';
+                        horarioSelect.appendChild(option);
+                        horarioSelect.disabled = true;
+                        submitBtn.disabled = true;
+                        horarioHelp.textContent = 'Nenhum horário disponível para esta data';
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao carregar horários:', error);
+                    horarioSelect.innerHTML = '<option value="">Erro ao carregar horários</option>';
+                    horarioSelect.disabled = true;
+                    submitBtn.disabled = true;
+                    horarioHelp.textContent = 'Erro ao carregar horários. Tente novamente.';
+                });
+        } else {
+            horarioSelect.innerHTML = '<option value="">Primeiro selecione uma data</option>';
+            horarioSelect.disabled = true;
+            submitBtn.disabled = true;
+            horarioHelp.textContent = 'Os horários disponíveis serão carregados após selecionar uma data.';
+        }
+    });
+    
+    // Validar formulário antes de enviar
+    document.getElementById('agendamento-form').addEventListener('submit', function(e) {
+        const servico = document.getElementById('id_servico').value;
+        const data = document.getElementById('id_data').value;
+        const horario = document.getElementById('id_horario').value;
+        
+        if (!servico || !data || !horario) {
+            e.preventDefault();
+            alert('Por favor, preencha todos os campos obrigatórios.');
+        }
+    });
+</script>
+
+<style>
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .text-muted {
+        color: #6c757d !important;
+        font-size: 0.875rem;
+    }
+    
+    #submit-btn:disabled {
+        background-color: #6c757d;
+        cursor: not-allowed;
+    }
+    
+    select:disabled {
+        background-color: #e9ecef;
+    }
+</style>
+{% endblock %}

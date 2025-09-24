@@ -1,0 +1,23 @@
+{% extends 'agendamentos/base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Meus Agendamentos</h2>
+    
+    {% if agendamentos %}
+        <ul class="agendamentos-list">
+            {% for agendamento in agendamentos %}
+                <li class="agendamento-item">
+                    <strong>Serviço:</strong> {{ agendamento.servico.nome }}<br>
+                    <strong>Data:</strong> {{ agendamento.data }}<br>
+                    <strong>Horário:</strong> {{ agendamento.horario }}<br>
+                    <strong>Status:</strong> {{ agendamento.confirmado|yesno:"Confirmado,Pendente" }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Você não possui agendamentos.</p>
+        <a href="{% url 'agendar' %}" class="btn">Fazer um agendamento</a>
+    {% endif %}
+</div>
+{% endblock %}

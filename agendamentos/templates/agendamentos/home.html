@@ -1,0 +1,43 @@
+{% extends "agendamentos/base.html" %}
+
+{% block content %}
+<div class="card">
+    <h1>Bem-vindo à Barbearia do Seu Zé</h1>
+    <p>Agende seu horário de forma rápida e fácil!</p>
+    
+    {% if not user.is_authenticated %}
+        <p>Para agendar, <a href="{% url 'cadastro' %}">cadastre-se</a> ou <a href="{% url 'login' %}">faça login</a>.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Nossos Serviços</h2>
+    <div class="servicos-grid">
+        <div class="servico-card">
+            <h3>Corte de Cabelo</h3>
+            <p class="servico-preco">R$ 30,00</p>
+            <p>Corte moderno e estilizado com os melhores profissionais.</p>
+        </div>
+        <div class="servico-card">
+            <h3>Barba</h3>
+            <p class="servico-preco">R$ 15,00</p>
+            <p>Barba feita com cuidado e produtos de qualidade.</p>
+        </div>
+        <div class="servico-card">
+            <h3>Sobrancelha</h3>
+            <p class="servico-preco">R$ 15,00</p>
+            <p>Design de sobrancelha para realçar sua expressão.</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Como Funciona</h2>
+    <ol>
+        <li>Crie sua conta ou faça login</li>
+        <li>Escolha o serviço desejado</li>
+        <li>Selecione a data e horário disponível</li>
+        <li>Confirme seu agendamento</li>
+    </ol>
+</div>
+{% endblock %}
